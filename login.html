@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Grupo PKJ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-red: #8B3A3A;
+            --dark-gray: #374151;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-gray) 100%);
+        }
+    </style>
+</head>
+<body class="hero-gradient">
+
+    <div class="min-h-screen flex flex-col items-center justify-center p-4">
+        <div class="text-center mb-8">
+            <a href="./index.html">
+                <img src="https://i.imgur.com/eMQjNeX.png" alt="Logo PKJ" class="h-16 mx-auto">
+            </a>
+            <p class="text-white/80 mt-2">Área Restrita</p>
+        </div>
+
+        <div class="w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Aceder ao Sistema</h2>
+            
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">E-mail</label>
+                    <input type="email" id="email" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500" style="--tw-ring-color: var(--primary-red);">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Senha</label>
+                    <input type="password" id="password" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500" style="--tw-ring-color: var(--primary-red);">
+                </div>
+
+                <div id="error-message" class="text-red-600 text-sm text-center hidden"></div>
+
+                <div>
+                    <button type="submit" id="login-button" class="w-full text-white font-bold py-3 px-4 rounded-md transition-opacity duration-300 hero-gradient hover:opacity-90">
+                        Entrar
+                    </button>
+                </div>
+            </form>
+        </div>
+        <a href="./index.html" class="text-white/70 hover:text-white mt-8 transition-colors">← Voltar para o site</a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCU_Ysw8S3CIotr4m0Y_q-eaGRxjYSjIs0",
+            authDomain: "pkjsite-4f864.firebaseapp.com",
+            projectId: "pkjsite-4f864",
+            storageBucket: "pkjsite-4f864.appspot.com",
+            messagingSenderId: "1023185037668",
+            appId: "1:1023185037668:web:51cc9f0352fd833f417271",
+            measurementId: "G-NH9ES8L8LG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        
+        const loginForm = document.getElementById('login-form');
+        const loginButton = document.getElementById('login-button');
+        const errorMessage = document.getElementById('error-message');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            loginButton.disabled = true;
+            loginButton.textContent = 'Aguarde...';
+            errorMessage.classList.add('hidden');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                window.location.href = './dashboard.html';
+            } catch (error) {
+                let message = 'Ocorreu um erro. Tente novamente.';
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+                    message = 'E-mail ou senha inválidos.';
+                }
+                errorMessage.textContent = message;
+                errorMessage.classList.remove('hidden');
+                loginButton.disabled = false;
+                loginButton.textContent = 'Entrar';
+            }
+        });
+    </script>
+</body>
+</html>
